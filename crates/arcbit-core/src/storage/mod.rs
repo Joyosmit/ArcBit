@@ -29,6 +29,14 @@ pub struct DiskManager {
     inner: Arc<DiskInner>,
 }
 
+impl std::fmt::Debug for DiskManager {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DiskManager")
+            .field("save_dir", &self.inner.save_dir)
+            .finish()
+    }
+}
+
 struct DiskInner {
     info_hash: InfoHash,
     save_dir: PathBuf,
