@@ -1,0 +1,37 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/arcbit-bencode",
+    "crates/arcbit-core",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/Joyosmit/ArcBit"
+authors = ["Joyosmit"]
+
+[workspace.dependencies]
+arcbit-bencode = { path = "crates/arcbit-bencode" }
+arcbit-core = { path = "crates/arcbit-core" }
+bytes = "1"
+directories = "5"
+rand = "0.9"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha1 = "0.10"
+socket2 = { version = "0.5", features = ["all"] }
+tempfile = "3"
+thiserror = "2"
+tokio = { version = "1", features = ["full"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+url = "2"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
