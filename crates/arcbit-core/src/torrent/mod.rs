@@ -96,6 +96,9 @@ struct LivePeer {
     cmd_tx: mpsc::UnboundedSender<PeerCommand>,
     client_name: String,
     bitfield: Option<Bitfield>,
+    /// Buffered Bitfield/Have messages received before magnet `ut_metadata` resolved.
+    pending_bitfield: Option<Vec<u8>>,
+    pending_haves: Vec<u32>,
     peer_choking: bool,
     peer_interested: bool,
     am_choking: bool,
@@ -367,6 +370,7 @@ impl TorrentActor {
         }
 
         // Notify any already-connected peers (e.g. peers that gave us magnet metadata!)
+        let num_pieces = meta.num_pieces();
         let our_bf_bytes = pm.verified_bitfield().as_bytes().to_vec();
         let has_any_piece = pm.verified_bitfield().count_ones() > 0;
         for peer in self.peers.values_mut() {
@@ -378,6 +382,20 @@ impl TorrentActor {
                 let _ = peer
                     .cmd_tx
                     .send(PeerCommand::SendBitfield(our_bf_bytes.clone()));
+            }
+            // Replay any Bitfield / Have messages received before metadata arrived!
+            if let Some(raw_bf) = peer.pending_bitfield.take() {
+                if let Some(bf) = Bitfield::from_wire(raw_bf, num_pieces) {
+                    peer.bitfield = Some(bf);
+                }
+            }
+            if !peer.pending_haves.is_empty() {
+                let bf = peer
+                    .bitfield
+                    .get_or_insert_with(|| Bitfield::empty(num_pieces));
+                for idx in peer.pending_haves.drain(..) {
+                    bf.set(idx as usize);
+                }
             }
             if let Some(ref pbf) = peer.bitfield {
                 pm.add_peer_bitfield(pbf);
@@ -674,6 +692,8 @@ impl TorrentActor {
                         cmd_tx,
                         client_name,
                         bitfield: None,
+                        pending_bitfield: None,
+                        pending_haves: Vec::new(),
                         peer_choking: true,
                         peer_interested: false,
                         am_choking: true,
@@ -759,6 +779,9 @@ impl TorrentActor {
             }
             PeerEvent::Bitfield { addr, raw } => {
                 let Some(num_pieces) = self.metainfo.as_ref().map(|m| m.num_pieces()) else {
+                    if let Some(peer) = self.peers.get_mut(&addr) {
+                        peer.pending_bitfield = Some(raw);
+                    }
                     return;
                 };
                 if let Some(bf) = Bitfield::from_wire(raw, num_pieces) {
@@ -781,6 +804,9 @@ impl TorrentActor {
             }
             PeerEvent::Have { addr, index } => {
                 let Some(num_pieces) = self.metainfo.as_ref().map(|m| m.num_pieces()) else {
+                    if let Some(peer) = self.peers.get_mut(&addr) {
+                        peer.pending_haves.push(index);
+                    }
                     return;
                 };
                 if let (Some(peer), Some(ref mut pm)) =

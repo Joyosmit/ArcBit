@@ -70,10 +70,11 @@ pub async fn start_session(
     };
     let config = override_config.unwrap_or_else(|| store.load_config());
 
-    // Bind TCP listener on configured port (fallback to ephemeral if busy)
-    let listener = match TcpListener::bind(("0.0.0.0", config.listen_port)).await {
+    // Bind TCP listener on configured host & port (fallback to ephemeral if busy)
+    let bind_host = config.bind_host.as_str();
+    let listener = match TcpListener::bind((bind_host, config.listen_port)).await {
         Ok(l) => l,
-        Err(_) => TcpListener::bind(("0.0.0.0", 0)).await?,
+        Err(_) => TcpListener::bind((bind_host, 0)).await?,
     };
     let listen_port = listener.local_addr()?.port();
 

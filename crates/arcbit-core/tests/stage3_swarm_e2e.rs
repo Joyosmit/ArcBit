@@ -79,6 +79,7 @@ async fn spawn_local_http_tracker() -> String {
 fn test_config(save_dir: std::path::PathBuf) -> SessionConfig {
     SessionConfig {
         default_save_dir: save_dir,
+        bind_host: "127.0.0.1".to_string(),
         listen_port: 0, // ephemeral OS port
         global_dl_limit: 0,
         global_ul_limit: 0,

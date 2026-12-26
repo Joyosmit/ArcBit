@@ -3,6 +3,7 @@ resolver = "2"
 members = [
     "crates/arcbit-bencode",
     "crates/arcbit-core",
+    "crates/arcbit-gui",
 ]
 
 [workspace.package]
@@ -17,8 +18,14 @@ arcbit-bencode = { path = "crates/arcbit-bencode" }
 arcbit-core = { path = "crates/arcbit-core" }
 bytes = "1"
 directories = "5"
+eframe = "0.33"
+egui = "0.33"
+egui_extras = "0.33"
+egui_plot = "0.34"
+open = "5"
 rand = "0.9"
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
+rfd = "0.15"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha1 = "0.10"

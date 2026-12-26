@@ -5,10 +5,16 @@ use crate::types::{DownloadOrder, FilePriority, InfoHash, TorrentState};
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
+fn default_bind_host() -> String {
+    "0.0.0.0".to_string()
+}
+
 /// Global ArcBit settings persisted to `config.json`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SessionConfig {
     pub default_save_dir: PathBuf,
+    #[serde(default = "default_bind_host")]
+    pub bind_host: String,
     pub listen_port: u16,
     /// Global download limit in bytes/sec (`0` = unlimited).
     pub global_dl_limit: u64,
@@ -29,6 +35,7 @@ impl Default for SessionConfig {
             .unwrap_or_else(|| std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")));
         Self {
             default_save_dir: dl_dir,
+            bind_host: default_bind_host(),
             listen_port: 6881,
             global_dl_limit: 0,
             global_ul_limit: 0,
