@@ -243,16 +243,11 @@ impl FilePriority {
 }
 
 /// Piece selection strategy per torrent.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub enum DownloadOrder {
+    #[default]
     RarestFirst,
     Sequential { first_last_first: bool },
-}
-
-impl Default for DownloadOrder {
-    fn default() -> Self {
-        DownloadOrder::RarestFirst
-    }
 }
 
 /// High-level lifecycle state of a torrent.

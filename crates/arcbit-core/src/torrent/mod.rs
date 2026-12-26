@@ -1020,7 +1020,7 @@ impl TorrentActor {
             .collect();
 
         // Optimistic unchoke from remaining interested peers
-        if interested.len() > MAX_UNCHOKED_PEERS && self.optimistic_tick % 3 == 0 {
+        if interested.len() > MAX_UNCHOKED_PEERS && self.optimistic_tick.is_multiple_of(3) {
             let idx = (self.optimistic_tick as usize) % (interested.len() - MAX_UNCHOKED_PEERS);
             unchoke_set.insert(interested[MAX_UNCHOKED_PEERS + idx].0);
         }

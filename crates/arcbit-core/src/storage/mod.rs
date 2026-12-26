@@ -249,6 +249,7 @@ impl DiskInner {
                 let mut pf = self.partfile.lock().unwrap();
                 let mut file = OpenOptions::new()
                     .create(true)
+                    .truncate(false)
                     .read(true)
                     .write(true)
                     .open(&pf.path)?;
@@ -270,6 +271,7 @@ impl DiskInner {
                 }
                 let mut file = OpenOptions::new()
                     .create(true)
+                    .truncate(false)
                     .read(true)
                     .write(true)
                     .open(&target)?;

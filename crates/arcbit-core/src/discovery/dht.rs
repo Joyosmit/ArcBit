@@ -156,6 +156,8 @@ pub fn decode_compact_nodes(data: &[u8]) -> Vec<(NodeId, SocketAddr)> {
         .collect()
 }
 
+type PendingLookups = HashMap<Vec<u8>, (InfoHash, u16)>;
+
 /// Handle to the running Mainline DHT UDP service.
 #[derive(Clone)]
 pub struct DhtService {
@@ -167,7 +169,7 @@ pub struct DhtService {
     /// Per-info_hash discovered peers channel.
     peer_tx: mpsc::UnboundedSender<(InfoHash, Vec<SocketAddr>)>,
     /// Outstanding `get_peers` transaction -> `(info_hash, announce_port)`.
-    pending_lookups: Arc<Mutex<HashMap<Vec<u8>, (InfoHash, u16)>>>,
+    pending_lookups: Arc<Mutex<PendingLookups>>,
 }
 
 impl DhtService {

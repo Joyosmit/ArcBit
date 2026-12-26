@@ -225,13 +225,13 @@ pub fn downsample_pieces(states: &[PieceVisualState], max_buckets: usize) -> Vec
         let end = (((b + 1) * states.len()) / max_buckets).max(start + 1);
         let slice = &states[start..end.min(states.len())];
         // Priority: InProgress > Verified (if all verified) > Missing > Skipped
-        let cell = if slice.iter().any(|&s| s == PieceVisualState::InProgress) {
+        let cell = if slice.contains(&PieceVisualState::InProgress) {
             PieceVisualState::InProgress
         } else if slice.iter().all(|&s| s == PieceVisualState::Verified) {
             PieceVisualState::Verified
         } else if slice.iter().all(|&s| s == PieceVisualState::Skipped) {
             PieceVisualState::Skipped
-        } else if slice.iter().any(|&s| s == PieceVisualState::Verified) {
+        } else if slice.contains(&PieceVisualState::Verified) {
             PieceVisualState::InProgress
         } else {
             PieceVisualState::Missing

@@ -194,11 +194,11 @@ async fn run_peer_loop(
 
     // Send our Bitfield if we have any verified pieces
     if let Some(bf) = ctx.initial_bitfield.take() {
-        if bf.iter().any(|&b| b != 0) {
-            if PeerMessage::Bitfield(bf).write_to(&mut writer).await.is_err() {
-                let _ = ctx.event_tx.send(PeerEvent::Disconnected { addr });
-                return;
-            }
+        if bf.iter().any(|&b| b != 0)
+            && PeerMessage::Bitfield(bf).write_to(&mut writer).await.is_err()
+        {
+            let _ = ctx.event_tx.send(PeerEvent::Disconnected { addr });
+            return;
         }
     }
     let _ = writer.flush().await;
